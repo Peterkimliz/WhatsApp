@@ -17,10 +17,12 @@ enum AdminMessage:String{
 
 
 enum MessageType{
-    case text, video, photo,audio
+    case adminType(type:AdminMessage), text, video, photo,audio
     
     var title:String{
         switch self {
+        case .adminType:
+            return "admin"
         case .text:
             return "text"
         case .video:
@@ -37,7 +39,24 @@ enum MessageType{
 
 extension MessageType{
     
-    init(stringText:String){
+   static func == (lhs:MessageType,rhs:MessageType)->Bool{
+       switch (lhs,rhs) {
+       case (.adminType(let leftAdmin),.adminType(let rightAdmin)):
+           return leftAdmin == rightAdmin
+       case (.text, .text),
+           (.photo, .photo),
+           (.video, .video),
+           (.audio, .audio):
+           return true
+        
+       default:
+           return false
+           
+           
+       }
+    }
+    
+    init?(stringText:String){
         switch stringText {
         case "text":
             self = MessageType.text
@@ -48,7 +67,12 @@ extension MessageType{
         case "audio":
             self = MessageType.audio
         default:
-            self = MessageType.text
+            if let adminMessageType = AdminMessage(rawValue: stringText){
+                self = .adminType(type: adminMessageType)
+            }else{
+                return nil
+            }
+            
         }
     }
     

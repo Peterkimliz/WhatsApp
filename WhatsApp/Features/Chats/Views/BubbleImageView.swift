@@ -10,9 +10,13 @@ import SwiftUI
 struct BubbleImageView: View {
     let messageItem:MessageItem
     var body: some View {
-        
-        
-        HStack{
+        HStack(alignment: .bottom){
+           
+            if messageItem.showChatPartnerInfo{
+                CircularProfileImage(profileImageUrl: messageItem.sender?.profileImageUrl, size:.xSmall)
+                .offset(y:10)
+            }
+       
             
             if(messageItem.direction == .sent){
                 Spacer()
@@ -71,7 +75,7 @@ struct BubbleImageView: View {
         
     }
     
-    private func shareButton()-> some View{
+     func shareButton()-> some View{
         Button {
             
         } label: {
@@ -122,7 +126,8 @@ struct BubbleImageView: View {
     ScrollView {
         
         BubbleImageView(messageItem: .messagesStubs[4])
-        BubbleImageView(messageItem: .messagesStubs[5])
+            .padding(.bottom,3)
+        BubbleImageView(messageItem: .messagesStubs[4])
     }
     .background(Color.gray)
 }

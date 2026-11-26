@@ -8,7 +8,11 @@
 import SwiftUI
 
 struct MainTabView: View {
+    let currentUser:UserItem
     
+    init(currentUser: UserItem) {
+        self.currentUser = currentUser
+    }
     
     var body: some View {
         
@@ -38,7 +42,7 @@ struct MainTabView: View {
                 TabViewItems.chats.title,
                 systemImage: TabViewItems.chats.icon
             ) {
-                ChannellTabScreen()
+                ChannellTabScreen(currentUser)
             }
             
             Tab(
@@ -92,5 +96,5 @@ extension MainTabView{
 }
 
 #Preview {
-    MainTabView()
+    MainTabView(currentUser:.placeholder)
 }

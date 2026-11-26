@@ -9,8 +9,7 @@ import SwiftUI
 
 struct TextInputArea: View {
     @Binding var textMessage:String
-    var onSendButtonClicked:()->Void
-    
+    var onActionChange:(_ action:UserActions)->Void
     
     var sendButtonDisabled:Bool{
         return textMessage.isWhiteSpaceOrEmpty
@@ -47,7 +46,7 @@ struct TextInputArea: View {
     
     private func imagePickerButton()-> some View{
         Button {
-        
+            onActionChange(.showImagePicker)
         } label: {
              Image(systemName: "photo.on.rectangle.fill")
                 .font(.system(size: 25))
@@ -73,7 +72,7 @@ struct TextInputArea: View {
     
     private func chatSendButton()-> some View{
         Button {
-        onSendButtonClicked()
+            onActionChange(.sendMessage)
         } label: {
             Image(systemName: "arrow.up")
                 .fontWeight(.heavy)
@@ -86,8 +85,16 @@ struct TextInputArea: View {
     }
 }
 
+
+extension TextInputArea{
+    enum UserActions{
+        case sendMessage
+        case showImagePicker
+    }
+}
+
 #Preview {
-    TextInputArea(textMessage: .constant("")){
+    TextInputArea(textMessage: .constant("")){action in 
         
     }
 }

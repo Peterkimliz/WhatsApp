@@ -20,8 +20,7 @@ struct ChatPartnerRowView<Content:View>: View {
     
     var body: some View {
         HStack {
-            Circle()
-                .frame(width: 40,height: 40)
+            CircularProfileImage(profileImageUrl: item.profileImageUrl, size: .small)
             
             VStack(alignment: .leading){
                 Text(item.username)

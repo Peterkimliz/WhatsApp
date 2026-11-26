@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct UserItem:Identifiable,Codable{
+struct UserItem:Identifiable,Codable,Hashable{
     let email:String
     let uid:String
     let username:String
@@ -48,7 +48,7 @@ extension UserItem{
         self.uid =  dictionary["uid"] as? String ?? ""
         self.username = dictionary["username"] as? String ?? ""
         self.bio = dictionary["bio"] as? String? ?? ""
-        self.profileImageUrl = dictionary["profileImageUrl"] as? String? ?? ""
+        self.profileImageUrl = dictionary["profileImageUrl"] as? String? ?? nil
         
         
     }

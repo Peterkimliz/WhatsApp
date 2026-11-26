@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-
+import PhotosUI
 struct ChatRoomScreen: View {
     let channel:ChannelItem
     @State private var viewModel:ChatroomViewModel
@@ -32,21 +32,60 @@ struct ChatRoomScreen: View {
                         BubbleImageView(messageItem: item)
                     case .audio:
                         BubbleAudioView(messageItem: item)
+                        
+                    case .adminType(let adminMessageType):
+                        switch adminMessageType{
+                        case .channelCreated:
+                            ChannelCreationTextView()
+                            if(!channel.isDirectChannel){
+                                AdminMessageTextView(channel: channel)
+                            }
+                            
+                        default:
+                            Text("")
+                            
+                        }
                     }
                 }
                 
                 
             }
             
-        }.safeAreaInset(edge: .bottom, content: {
-            TextInputArea(textMessage: $viewModel.textMessage) {
-                viewModel.sendMessage()
-            }
+        }
+        .photosPicker(
+            isPresented: $viewModel.showPhotoPicker,
+            selection:$viewModel.photoPickerItems,
+            photoLibrary: .shared())
+        .onChange(of: viewModel.photoPickerItems, {
+            viewModel.onPhotoPickerItemSelection()
         })
+        .fullScreenCover(isPresented: $viewModel.videoState.show){
+            
+            if let player = viewModel.videoState.player{
+                MediaPlayerView(player: player) {
+                    viewModel.handleMediaPlayerCancelAction()
+                }
+            }
+            
+        }
+        .safeAreaInset(edge: .bottom,content: {bottomSafeArearView()})
+        .animation(.easeInOut, value: viewModel.showPhotoPickerPreview)
         .toolbar(.hidden, for:.tabBar)
         .toolbar {
             toolBarLeading()
             toolBarTrailing()
+        }
+    }
+    private func bottomSafeArearView()->some View{
+        VStack{
+            if viewModel.showPhotoPickerPreview{
+                MediaAttachmentPreview(mediaAttachments: viewModel.mediaAttachments) { action in
+                    viewModel.handleMediaActions(action: action)
+                }
+            }
+            TextInputArea(textMessage:$viewModel.textMessage){action in
+                viewModel.handleTextInputAreaActiond(action: action)
+            }
         }
     }
 }
@@ -59,8 +98,7 @@ private extension ChatRoomScreen{
     private func toolBarLeading()->some ToolbarContent{
         ToolbarItem(placement: .topBarLeading) {
             HStack{
-                Circle()
-                    .frame(width: 30,height: 30)
+                CircularProfileImage(channel: channel, size:.small )
                 
                 Text(channel.title)
                     .font(.headline)

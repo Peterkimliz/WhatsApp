@@ -9,8 +9,8 @@ import Foundation
 import Firebase
 
 
-protocol ChannelProvider{
-    static var shared:ChannelProvider{ get }
+protocol MessageProvider{
+    static var shared:MessageProvider{ get }
     
     func sendMessage(channel:ChannelItem,user:UserItem,textMessage:String, completionHandler:()->Void)
     
@@ -19,10 +19,10 @@ protocol ChannelProvider{
 }
 
 
-final class ChatService : ChannelProvider{
+final class MessageService : MessageProvider{
    
     
-    static let shared: ChannelProvider = ChatService()
+    static let shared: MessageProvider = MessageService()
     private init(){
         
     }
@@ -36,7 +36,7 @@ final class ChatService : ChannelProvider{
             var messages = [MessageItem]()
             dict.forEach { key,value in
                 let messageDict = value as?[String:Any] ?? [:]
-                let messageItem = MessageItem(id: key, dict: messageDict)
+                let messageItem = MessageItem(id: key,isGroupChat: !channel.isDirectChannel, dict: messageDict)
                 messages.append(messageItem)
                 if messages.count == snapshot.childrenCount{
                     completionHandler(messages)

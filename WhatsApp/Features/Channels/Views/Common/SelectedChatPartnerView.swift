@@ -12,11 +12,8 @@ struct SelectedChatPartnerView: View {
     let onTap:(UserItem)->Void
     var body: some View {
         VStack(alignment: .leading){
-            Circle()
-                .frame(width:60,height: 60)
-                .overlay(alignment:.topTrailing) {
-                    removeButton()
-                }
+            
+            CircularProfileImage(profileImageUrl:item.profileImageUrl, size:.small)
             
             Text(item.username)
                 .bold()

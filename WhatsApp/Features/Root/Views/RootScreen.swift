@@ -17,7 +17,7 @@ struct RootScreen: View {
             
             
         case .loggedIn(let user):
-            MainTabView()
+            MainTabView(currentUser: user)
         case .loggedOut:
             SignInScreen()
     

@@ -10,14 +10,20 @@ import FirebaseAuth
 
 struct MessageItem:Identifiable{
     var id:String
+    var isGroupChat:Bool
     var message:String
     var type:MessageType
     var owner:String
+    var sender:UserItem?
     var direction: MessageDirection{
         let currentUser = Auth.auth().currentUser
         return owner == currentUser?.uid ? .sent : .received
     }
     var timeStamp:Date
+    
+    var showChatPartnerInfo:Bool{
+        return isGroupChat && direction == MessageDirection.received
+    }
     
     
 }
@@ -31,11 +37,12 @@ extension String{
 
 extension MessageItem{
     
-    init(id:String, dict:[String:Any]){
+    init(id:String,isGroupChat:Bool, dict:[String:Any]){
         self.id = id
+        self.isGroupChat = isGroupChat
         self.message = dict[.message] as? String ?? ""
         self.owner =  dict[.messageOwner] as? String ?? ""
-        self.type = MessageType(stringText: dict[.messageType] as? String ?? "")
+        self.type = MessageType(stringText: dict[.messageType] as? String ?? "") ?? MessageType.text
         let time = dict[.messageTimestamp] as? Double ?? 0
         self.timeStamp  = Date(timeIntervalSince1970: time)
     }
@@ -55,14 +62,14 @@ extension MessageItem{
     }
     
     static let messagesStubs = [
-        MessageItem(id: UUID().uuidString,message: "Hello There ",type: .text,owner: "1",timeStamp: Date()),
-        MessageItem(id: UUID().uuidString, message: "Hello to sam,  how are you fairing this afternoon ",type: .text,owner: "1",timeStamp: Date()),
-        MessageItem(id: UUID().uuidString, message: "Yes iam doing very well concerning swift concurrency so far ", type: .text,owner: "1",timeStamp: Date()),
-        MessageItem(id: UUID().uuidString, message: "Ahh Greate to hear this keep pushing",type: .text,owner: "1",timeStamp: Date()),
-        MessageItem(id: UUID().uuidString, message: "Check on this photo",type:.photo,owner: "1",timeStamp: Date()),
-        MessageItem(id: UUID().uuidString, message: "Check on this photo",type:.photo,owner: "1",timeStamp: Date()),
-        MessageItem(id: UUID().uuidString, message: "",type:.audio,owner: "1",timeStamp: Date()),
-        MessageItem(id: UUID().uuidString, message: "",type:.audio,owner: "1",timeStamp: Date())
+        MessageItem(id: UUID().uuidString, isGroupChat:true,message: "Hello There ",type: .text,owner: "1",timeStamp: Date()),
+        MessageItem(id: UUID().uuidString,  isGroupChat:false,message: "Hello to sam,  how are you fairing this afternoon ",type: .text,owner: "1",timeStamp: Date()),
+        MessageItem(id: UUID().uuidString, isGroupChat:true, message: "Yes iam doing very well concerning swift concurrency so far ", type: .text,owner: "1",timeStamp: Date()),
+        MessageItem(id: UUID().uuidString, isGroupChat:false, message: "Ahh Greate to hear this keep pushing",type: .text,owner: "1",timeStamp: Date()),
+        MessageItem(id: UUID().uuidString, isGroupChat:true, message: "Check on this photo",type:.photo,owner: "1",timeStamp: Date()),
+        MessageItem(id: UUID().uuidString, isGroupChat:false, message: "Check on this photo",type:.photo,owner: "1",timeStamp: Date()),
+        MessageItem(id: UUID().uuidString, isGroupChat:true, message: "",type:.audio,owner: "1",timeStamp: Date()),
+        MessageItem(id: UUID().uuidString, isGroupChat:true, message: "",type:.audio,owner: "1",timeStamp: Date())
       
     ]
     

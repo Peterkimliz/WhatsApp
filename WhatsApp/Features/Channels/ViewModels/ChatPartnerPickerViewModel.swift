@@ -8,6 +8,7 @@
 import Foundation
 import FirebaseAuth
 import Firebase
+import Combine
 
 enum ChannelCreationRoute{
     case addGroupMembers
@@ -26,18 +27,24 @@ final class ChatPartnerPickerViewModel{
     var channelName:String = ""
     var selectedChatPartners = [UserItem]()
     let maxGroupUser = 12
-    
     var navStack = [ChannelCreationRoute]()
     var users = [UserItem]()
     var lastCursor:String?
     
+    var currentUser:UserItem?
+    
+    private var subscription:AnyCancellable?
+    
+    
+    
     init() {
-        Task{
-            await fetchUsers()
-        }
+       listenToAuthState()
     }
     
-    
+    deinit{
+        subscription?.cancel()
+        subscription = nil
+    }
     
     
     var showSelectedChatPartners:Bool{
@@ -54,6 +61,25 @@ final class ChatPartnerPickerViewModel{
     var nextButtodDisabled:Bool{
         return selectedChatPartners.isEmpty
     }
+    
+    
+    private func listenToAuthState(){
+       subscription = AuthService.shared.authState.receive(on: DispatchQueue.main).sink {[weak self] authState in
+           guard let self = self else {return}
+            switch authState{
+                case .loggedIn(let loggedInUser):
+                self.currentUser = loggedInUser
+               Task{
+                        await self.fetchUsers()
+                    }
+                
+            default:
+                break
+            }
+        }
+    }
+    
+    
     
     func fetchUsers()async{
         do  {
@@ -93,9 +119,11 @@ final class ChatPartnerPickerViewModel{
         
         Task{
             if let channelId = await verifyDirectChannelExist(chatPartner: user.id){
-                
-                if var channel = await fetchChanneLbyId(channelId: channelId){
+                if var channel = await fetchChannelById(channelId: channelId){
                     channel.members = selectedChatPartners
+                    if let currentUser = currentUser{
+                        channel.members.append(currentUser)
+                    }
                     completionHandler(channel)
                 }
                 
@@ -145,7 +173,7 @@ final class ChatPartnerPickerViewModel{
     }
     
     
-    private func fetchChanneLbyId(channelId:String)async ->ChannelItem?{
+    private func fetchChannelById(channelId:String)async ->ChannelItem?{
         await withCheckedContinuation { continuation  in
             FirebaseConstants.ChannelRef.child(channelId).observeSingleEvent(of:.value) { snapshot in
                 let channelDict = snapshot.value as? [String:Any ] ?? [:]
@@ -167,26 +195,26 @@ final class ChatPartnerPickerViewModel{
         guard !selectedChatPartners.isEmpty else { return .failure(ChannelCreationError.noChatPartnerSelected)}
         
         guard let channelId = FirebaseConstants.ChannelRef.childByAutoId().key,
-              let currentUserId = Auth.auth().currentUser?.uid,
+              let currentUser = currentUser,
               let messageId = FirebaseConstants.ChannelMessages.childByAutoId().key
                 else{ return .failure(ChannelCreationError.failedToGetUniqueIds)}
         
         let messageBroadCast = AdminMessage.channelCreated.rawValue
         
         var memberUids = selectedChatPartners.compactMap{$0.id}
-        memberUids.append(currentUserId)
+        memberUids.append(currentUser.id)
         
         let timestamp = Date().timeIntervalSince1970
         
         var channelDict:[String:Any] = [
             .channelId: channelId,
-            .channelOwner: currentUserId,
+            .channelOwner: currentUser.id,
             .channelLastMessage:messageBroadCast,
             .channelCreationTimestamp:timestamp,
             .channelLastMessageTimestamp: timestamp,
             .channelMemberUids: memberUids,
             .channelMemberCount:memberUids.count,
-            .channelAdminUid:[currentUserId],
+            .channelAdminUid:[currentUser.id],
             .channelIsDirectChannel:isDirectChannel,
             .channelThumbnail:""
             
@@ -195,7 +223,7 @@ final class ChatPartnerPickerViewModel{
         if let channelName = channelName, !channelName.isWhiteSpaceOrEmpty{
             channelDict[.channelName] = channelName
         }
-        let messageDict:[String:Any] = ["owner":currentUserId,"type":messageBroadCast,"timestamp":timestamp]
+        let messageDict:[String:Any] = ["owner":currentUser.id,"type":messageBroadCast,"timestamp":timestamp]
         
         
         FirebaseConstants.ChannelRef.child(channelId).setValue(channelDict)
@@ -206,15 +234,15 @@ final class ChatPartnerPickerViewModel{
         
         if(isDirectChannel){
             let chatPartner = selectedChatPartners[0].id
-            FirebaseConstants.directChannels.child(currentUserId).child(chatPartner).setValue(channelId)
-            FirebaseConstants.directChannels.child(chatPartner).child(currentUserId).setValue(channelId)
+            FirebaseConstants.directChannels.child(currentUser.id).child(chatPartner).setValue(channelId)
+            FirebaseConstants.directChannels.child(chatPartner).child(currentUser.id).setValue(channelId)
         }
         
         FirebaseConstants.ChannelMessages.child(channelId).child(messageId).setValue(messageDict)
         
         var channel = ChannelItem(dict: channelDict)
         channel.members = selectedChatPartners
-        
+        channel.members.append(currentUser)
         return .success(channel)
         
         

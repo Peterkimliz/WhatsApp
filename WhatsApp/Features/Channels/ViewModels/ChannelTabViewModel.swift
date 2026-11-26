@@ -6,19 +6,26 @@
 //
 
 import Foundation
-import FirebaseAuth
 import Firebase
+
+enum ChannellTabRoute:Hashable{
+    case chat(channel:ChannelItem)
+    
+}
 
 @Observable
 final class ChannelTabViewModel{
+    var navstack = [ChannellTabRoute]()
+    
     var navigateToChatScreen:Bool = false
     var showChatPartnerPicker:Bool = false
     var newChannel:ChannelItem?
     var channels = [ChannelItem]()
-    
     var channelsDict:[String:ChannelItem] = [:]
+    let currentUser:UserItem
     
-    init(){
+    init(_ currentUser:UserItem){
+        self.currentUser = currentUser
         fetchUserChannels()
     }
     
@@ -32,9 +39,7 @@ final class ChannelTabViewModel{
     
     
     func fetchUserChannels(){
-        guard let currentUserId = Auth.auth().currentUser?.uid else{return}
-        
-        FirebaseConstants.ChannelUsers.child(currentUserId).observe(.value) {[weak self] snapshot in
+      FirebaseConstants.ChannelUsers.child(currentUser.id).observe(.value) {[weak self] snapshot in
             guard let dict = snapshot.value as? [String :Bool] else{return}
             dict.forEach { (key: String, value: Bool) in
                 let channelId = key
@@ -51,12 +56,13 @@ final class ChannelTabViewModel{
         FirebaseConstants.ChannelRef.child(channelId).observe(.value) {[weak self] snapshot in
             let channelDict = snapshot.value as? [String:Any] ?? [:]
             var channel = ChannelItem(dict: channelDict)
-            self?.fetchChannelUsers(users: channel.memberUids) {users in
+            guard let self = self else{return}
+            self.fetchChannelUsers(usersIds: channel.memberUids) {users in
                 channel.members = users
-                self?.channelsDict[channelId] = channel
-                self?.reload()
+                channel.members.append(self.currentUser)
+                self.channelsDict[channelId] = channel
+                self.reload()
             }
-//            payref
             
         } withCancel: { error in
             print("Error occurred while fetching  channels \(error.localizedDescription)")
@@ -65,29 +71,11 @@ final class ChannelTabViewModel{
     
     
     
-    func fetchChannelUsers(users:[String],compltionHandler:@escaping([UserItem])->Void){
-        guard let currentUserId = Auth.auth().currentUser?.uid else { return}
-        let filteredUsers = users.filter {$0 != currentUserId}
-        var users = [UserItem]()
-        
-        
-        filteredUsers.forEach { userId in
-            FirebaseConstants.userReference.child(userId).observeSingleEvent(of: .value) {snapshot in
-                guard let userDict = snapshot.value as? [String:Any] else{ return}
-               
-                let user = UserItem(dictionary: userDict)
-               
-                users.append(user)
-                if(filteredUsers.count == users.count){
-                    compltionHandler(users)
-                }
-            }
-
+    func fetchChannelUsers(usersIds:[String],completionHandler:@escaping([UserItem])->Void){
+        let filteredUsers = Array(usersIds.filter {$0 != currentUser.id}.prefix(2))
+        UserService.shared.fetchUsers(usersIds:filteredUsers){userNode in
+        completionHandler(userNode.users)
         }
-        
-        
-        
-        
         
     }
     

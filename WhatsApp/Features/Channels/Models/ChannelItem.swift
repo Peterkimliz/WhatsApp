@@ -8,13 +8,13 @@
 import SwiftUI
 import FirebaseAuth
 
-struct ChannelItem:Identifiable{
+struct ChannelItem:Identifiable,Hashable{
     var id:String
     var name:String?
     var lastMessage:String
     var lastMessageTimestamp:Date
     var creationTimestamp:Date
-    var thumbnail:String?
+    private var thumbnail:String?
     var adminUid:[String]
     var memberUids:[String]
     var memberCount:Int
@@ -22,10 +22,22 @@ struct ChannelItem:Identifiable{
     var owner:String
     var members:[UserItem]
     
+    var isChannelOwner:Bool{
+        return owner == Auth.auth().currentUser?.uid
+    }
+    var channelCreater:String{
+       return members.first(where: {$0.id == Auth.auth().currentUser?.uid})?.username ?? "Unkown"
+    }
+    var hasFetchedAllChannelMembers:Bool{
+        return members.count == memberCount
+    }
+    
     private var membersExcludeMe:[UserItem]{
         guard let currentUserId = Auth.auth().currentUser?.uid else { return []}
         return members.filter{$0.id != currentUserId }
     }
+    
+    
     
     var title:String{
         if let name = name{
@@ -35,13 +47,28 @@ struct ChannelItem:Identifiable{
                 return membersExcludeMe.first?.username ?? "Unknown"
                 
             }else{
-                return "Grouo Message"
+                return "Group Message"
             }
         }
+    }
+    
+    
+    var coverImage:String?{
+        if let thumbnail = thumbnail, !thumbnail.isWhiteSpaceOrEmpty{
+            print("THUMBNAIL \(thumbnail)")
+            return thumbnail
+        }
+        if isDirectChannel{
+            return membersExcludeMe.first?.profileImageUrl
+        }
+        return nil
+        
     }
 }
 
 extension ChannelItem{
+    
+    
     
     static let placeholder = ChannelItem(
         id: UUID().uuidString,

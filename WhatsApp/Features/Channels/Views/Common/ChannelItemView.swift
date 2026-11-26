@@ -12,13 +12,7 @@ import SwiftUI
     
     var body: some View{
         HStack(alignment: .top) {
-            Image(systemName: channel.isDirectChannel
-                  ? "person.fill" : "person.2.fill" )
-                  .frame(width: 45,height: 45)
-                  .foregroundStyle(.white)
-                  .background(Color(.systemGray))
-                  .clipShape(Circle())
-            
+            CircularProfileImage(channel: channel, size:.small)
             VStack(alignment: .leading) {
                 headerTextView()
                 
@@ -42,7 +36,7 @@ import SwiftUI
                 .lineLimit(1)
             Spacer()
             
-            Text("5:50PM")
+            Text(channel.lastMessageTimestamp.dateOrTimeFormat)
                 .font(.callout)
                 .bold()
                 .foregroundStyle(.gray)

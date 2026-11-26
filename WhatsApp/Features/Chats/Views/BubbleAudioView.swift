@@ -13,24 +13,31 @@ struct BubbleAudioView: View {
     
     
     var body: some View {
-        VStack(alignment: .trailing){
-            HStack{
-                playButton()
-                Slider(value: $sliderValue, in:sliderValueRange)
-                Text("00:07")
-                    .foregroundStyle(.gray)
-                
-            }
-            .padding(10)
-            .background(.gray.opacity(0.2))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            dateAndReadImage()
-        }
       
-        .padding(4)
-        .background(messageItem.background)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .applyTrailingTail(direction: messageItem.direction)
+            HStack(alignment: .bottom,spacing: 2){
+                if messageItem.showChatPartnerInfo{
+                    CircularProfileImage(profileImageUrl: messageItem.sender?.profileImageUrl, size:.xSmall)
+                        .offset(y:10)
+                }
+            VStack(alignment: .trailing){
+                HStack{
+                    playButton()
+                    Slider(value: $sliderValue, in:sliderValueRange)
+                    Text("00:07")
+                        .foregroundStyle(.gray)
+                    
+                }
+                .padding(10)
+                .background(.gray.opacity(0.2))
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                dateAndReadImage()
+            }
+          
+            .padding(4)
+            .background(messageItem.background)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .applyTrailingTail(direction: messageItem.direction)
+        }
         .padding(.leading, messageItem.direction == .sent ? 100 : 5)
         .padding(.trailing, messageItem.direction == .sent ? 5 : 100)
         .frame(maxWidth: .infinity,alignment: messageItem.horizontalAlignment)
@@ -50,8 +57,7 @@ struct BubbleAudioView: View {
         
     }
     
-    
-    private func dateAndReadImage()->some View{
+     func dateAndReadImage()->some View{
         HStack() {
             Text("3:35PM")
                 .font(.system(size: 12))
@@ -75,6 +81,7 @@ struct BubbleAudioView: View {
     ScrollView {
         
         BubbleAudioView(messageItem: .messagesStubs[4])
+            .padding(.bottom,5)
         BubbleAudioView(messageItem: .messagesStubs[5])
     }
     .background(Color.gray.opacity(0.1))

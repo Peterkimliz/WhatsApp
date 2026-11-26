@@ -11,17 +11,24 @@ struct BubbleTextView: View {
     let messageItem:MessageItem
     
     var body: some View {
-        VStack(alignment: .trailing,spacing:2){
+        HStack(alignment: .bottom,spacing: 2){
+            if messageItem.showChatPartnerInfo{
+                CircularProfileImage(profileImageUrl: messageItem.sender?.profileImageUrl, size:.mini)
+                    .offset(y:5)
+            }
             
-            Text(messageItem.message)
-                .font(.system(size: 14))
-            
-            dateAndReadImage()
+            VStack(alignment: .trailing,spacing:2){
+                
+                Text(messageItem.message)
+                    .font(.system(size: 14))
+                
+                dateAndReadImage()
+            }
+            .padding(10)
+            .background(messageItem.background)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style:.continuous))
+            .applyTrailingTail(direction: messageItem.direction)
         }
-        .padding(10)
-        .background(messageItem.background)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style:.continuous))
-        .applyTrailingTail(direction: messageItem.direction)
         .padding(.leading, messageItem.direction == .sent ? 100 : 5)
         .padding(.trailing, messageItem.direction == .sent ? 5 : 100)
         .frame(maxWidth: .infinity,alignment: messageItem.horizontalAlignment)
@@ -30,7 +37,7 @@ struct BubbleTextView: View {
     
     private func dateAndReadImage()->some View{
         HStack() {
-            Text("3:35PM")
+            Text(messageItem.timeStamp.timeFormat)
                 .font(.system(size: 12))
                 .foregroundStyle(.gray)
             

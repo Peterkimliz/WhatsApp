@@ -13,17 +13,37 @@ protocol UserManager{
     static var shared:UserManager{ get}
     
     func fetchPaginatedUsers(cursor:String?, pageSize:UInt)async throws ->UserNode
+    func fetchUsers(usersIds:[String],completionHandler:@escaping(UserNode)->Void)
 }
 
 final class UserService : UserManager{
-  
-    
-    
+
     private init() {
         
     }
     
     static let shared: UserManager = UserService()
+    
+    func fetchUsers(usersIds: [String],completionHandler:@escaping(UserNode)->Void){
+        var users = [UserItem]()
+        usersIds.forEach { userId in
+            FirebaseConstants.userReference.child(userId).observeSingleEvent(of: .value) {snapshot in
+                guard let userDict = snapshot.value as? [String:Any] else{ return}
+                let user = UserItem(dictionary: userDict)
+                users.append(user)
+                if(users.count == usersIds.count){
+                    completionHandler(UserNode(users: users, cursor:nil))
+                }
+    
+            }
+
+        }
+      
+    }
+    
+    
+    
+    
     
     func fetchPaginatedUsers(cursor: String?, pageSize: UInt) async throws -> UserNode {
         let mainSnapshot:DataSnapshot

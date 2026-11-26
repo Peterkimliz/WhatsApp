@@ -8,10 +8,17 @@
 import SwiftUI
 
 struct ChannellTabScreen: View {
+   
     @State private var searchText:String = ""
-    @State private var vm = ChannelTabViewModel()
+    @State private var vm: ChannelTabViewModel
+    
+    init(_ user: UserItem) {
+    self._vm = State(wrappedValue: ChannelTabViewModel(user))
+    }
+    
+    
     var body: some View {
-        NavigationStack{
+        NavigationStack(path: $vm.navstack){
             List{
                 
                 Label("Archived", systemImage: "archivebox.fill")
@@ -24,7 +31,7 @@ struct ChannellTabScreen: View {
                 ForEach(vm.channels){ channel in
                     
                     Button{
-                        vm.onChannelCreation(channel: channel)
+                        vm.navstack.append(.chat(channel: channel))
                     } label: {
                         ChannellItemView(channel: channel)
                     }
@@ -41,10 +48,17 @@ struct ChannellTabScreen: View {
             .listStyle(.plain)
             .searchable(text: $searchText,placement:.toolbarPrincipal)
             .animation(.easeInOut, value: vm.navigateToChatScreen)
-    
+            .navigationDestination(for: ChannellTabRoute.self) { route in
+                switch route{
+                case .chat(let channel):
+                    ChatRoomScreen(channel: channel)
+                }
+            }
             .sheet(isPresented:$vm.showChatPartnerPicker){
                 ChatPartnerPickerScreen(onChannelCreation: vm.onChannelCreation)
             }
+           
+            
             .navigationDestination(isPresented: $vm.navigateToChatScreen, destination: {
                 if let channel = vm.newChannel{
                     ChatRoomScreen(channel: channel)
@@ -126,5 +140,5 @@ private extension ChannellTabScreen{
 }
 
 #Preview {
-    ChannellTabScreen()
+    ChannellTabScreen(.placeholder)
 }
