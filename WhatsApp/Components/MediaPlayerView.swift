@@ -2,7 +2,7 @@
 //  MediaPlayer.swift
 //  WhatsApp
 //
-//  Created by Apple on 26/11/2026.
+//  Created by Apple on 28/11/2026.
 //
 
 import SwiftUI
@@ -10,40 +10,34 @@ import AVKit
 
 struct MediaPlayerView:View{
     let player:AVPlayer
-    let onMediaPlayerClose:()->Void
+    let onCancelButtonClicked:()->Void
     
     var body: some View{
         VideoPlayer(player: player)
             .frame(maxWidth: .infinity,maxHeight: .infinity)
-            .ignoresSafeArea()
-            .overlay(alignment: .topLeading, content: {
-                cancelButton()
-            })
             .onAppear {
                 player.play()
+            }.overlay(alignment: .topLeading) {
+                cancelButton()
             }
         
     }
     
-   
-}
-
-extension MediaPlayerView{
-    
     private func cancelButton()->some View{
         Button{
-            onMediaPlayerClose()
-        }label: {
+            onCancelButtonClicked()
+        }
+        label:{
             Image(systemName: "xmark")
-                .scaledToFit()
-                .imageScale(.small)
+                .imageScale(.medium)
+                .padding(10)
                 .foregroundStyle(.white)
-                .padding(5)
-                .background(.white.opacity(0.5))
+                .background(.white.opacity(0.3))
                 .clipShape(Circle())
                 .shadow(radius: 5)
                 .bold()
-                .padding(5)
+                .padding(3)
         }
     }
+    
 }

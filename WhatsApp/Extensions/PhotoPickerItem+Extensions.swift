@@ -1,28 +1,29 @@
 //
-//  PhotoPickerItem+Extension.swift
+//  PhotoPickerItem+Extensions.swift
 //  WhatsApp
 //
-//  Created by Apple on 25/11/2026.
+//  Created by Apple on 28/11/2026.
 //
 
+import Foundation
 import SwiftUI
 import PhotosUI
-
 
 extension PhotosPickerItem{
     
     var isVideo:Bool{
-        let videoUTType:[UTType] = [
+        let videosUTType:[UTType] = [
             .avi,
             .video,
+            .movie,
             .mpeg,
             .mpeg2Video,
             .mpeg4Movie,
             .appleProtectedMPEG4Video,
             .quickTimeMovie,
-            .audiovisualContent,
-            .movie
+            .audiovisualContent
         ]
-        return videoUTType.contains(where: supportedContentTypes.contains(_:))
+        
+        return videosUTType.contains(where: supportedContentTypes.contains(_:))
     }
 }

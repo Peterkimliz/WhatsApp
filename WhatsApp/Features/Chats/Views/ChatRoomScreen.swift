@@ -7,6 +7,7 @@
 
 import SwiftUI
 import PhotosUI
+
 struct ChatRoomScreen: View {
     let channel:ChannelItem
     @State private var viewModel:ChatroomViewModel
@@ -53,42 +54,48 @@ struct ChatRoomScreen: View {
             
         }
         .photosPicker(
-            isPresented: $viewModel.showPhotoPicker,
-            selection:$viewModel.photoPickerItems,
+            isPresented:$viewModel.showImagePicker,
+            selection: $viewModel.photoPickerItems,
             photoLibrary: .shared())
-        .onChange(of: viewModel.photoPickerItems, {
-            viewModel.onPhotoPickerItemSelection()
-        })
-        .fullScreenCover(isPresented: $viewModel.videoState.show){
-            
+        .onChange(of: viewModel.photoPickerItems, {viewModel.onPhotoPickerItemChange()})
+        .safeAreaInset(edge: .bottom,content: {bottomSafeArearView()})
+        .animation(.easeInOut, value: viewModel.showImagePickerPreview)
+        .toolbar(.hidden, for:.tabBar)
+        .fullScreenCover(isPresented: $viewModel.videoState.show, content: {
             if let player = viewModel.videoState.player{
                 MediaPlayerView(player: player) {
-                    viewModel.handleMediaPlayerCancelAction()
+                    viewModel.hideMediaPlayerHide()
                 }
             }
             
-        }
-        .safeAreaInset(edge: .bottom,content: {bottomSafeArearView()})
-        .animation(.easeInOut, value: viewModel.showPhotoPickerPreview)
-        .toolbar(.hidden, for:.tabBar)
+        })
         .toolbar {
             toolBarLeading()
             toolBarTrailing()
         }
     }
+    
+    
     private func bottomSafeArearView()->some View{
         VStack{
-            if viewModel.showPhotoPickerPreview{
+            if viewModel.showImagePickerPreview{
                 MediaAttachmentPreview(mediaAttachments: viewModel.mediaAttachments) { action in
-                    viewModel.handleMediaActions(action: action)
+                    viewModel.handleMediaAttachmentActions(action: action)
                 }
             }
-            TextInputArea(textMessage:$viewModel.textMessage){action in
-                viewModel.handleTextInputAreaActiond(action: action)
+                
+            TextInputArea(
+                textMessage: $viewModel.textMessage,
+                isRecording: $viewModel.isRecording,
+                elapseTime: $viewModel.elapseTime){
+                    action in viewModel.handleTextInputAreaActiond(action: action)
+                }
+
+            
             }
-        }
     }
-}
+    }
+
 
 
 

@@ -8,41 +8,82 @@
 import SwiftUI
 
 struct TextInputArea: View {
+    @State private var isPulsing:Bool = false
     @Binding var textMessage:String
+    @Binding var isRecording:Bool
+    @Binding var elapseTime:TimeInterval
     var onActionChange:(_ action:UserActions)->Void
-    
+   
     var sendButtonDisabled:Bool{
         return textMessage.isWhiteSpaceOrEmpty
     }
     
     var body: some View {
         HStack(alignment: .bottom) {
-            
             imagePickerButton()
             audioRecorderButton()
-            TextField("write message.", text:$textMessage ,axis: .vertical)
-                .padding(6)
-                .background(
-                    RoundedRectangle(cornerRadius: 10)
-                        .fill(.thickMaterial)
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color(.systemGray5),lineWidth: 1)
-                )
-            
-            
-            
-            
-            chatSendButton()
+            if isRecording{
+                audioRecordView()
+            }else{
+                messageTextField()
+            }
+           chatSendButton()
         }.padding(5)
-            .padding([.top],10)
+        .padding([.top],10)
         .background(.whatsAppWhite)
+        .onChange(of:isRecording) {
+            
+            if isRecording{
+                withAnimation(.easeInOut(duration: 1).repeatForever()) {
+                    isPulsing = true
+                }
+            }else{
+                isPulsing = false
+            }
+        }
+       
         
         
     }
     
+    private func audioRecordView()->some View{
+        HStack{
+           Image(systemName: "circle.fill")
+                .foregroundStyle(.red)
+                .scaleEffect( isPulsing ? 1.6: 1.0)
+            Text("Recording Audio")
+                .font(.caption)
+            Spacer()
+            
+            Text(elapseTime.minutesAndSeconds)
+                .font(.caption)
+                .fontWeight(.semibold)
+            
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal,10)
+        .padding(.vertical,8)
+        .background(.blue.opacity(0.4))
+        .clipShape(Capsule())
+        
+    }
     
+    private func messageTextField()->some View{
+        TextField("write message.", text:$textMessage ,axis: .vertical)
+            .padding(6)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(.thickMaterial)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color(.systemGray5),lineWidth: 1)
+            )
+    }
+}
+
+
+extension TextInputArea{
     
     private func imagePickerButton()-> some View{
         Button {
@@ -50,25 +91,24 @@ struct TextInputArea: View {
         } label: {
              Image(systemName: "photo.on.rectangle.fill")
                 .font(.system(size: 25))
-        }
+        }.disabled(isRecording)
 
     }
     
     private func audioRecorderButton()-> some View{
         Button {
-        
+            onActionChange(.recordAudio)
         } label: {
-        Image(systemName: "microphone.fill")
+            Image(systemName: isRecording ? "square.fill" : "mic.fill")
                 .fontWeight(.heavy)
                 .foregroundStyle(.white)
                 .padding(6)
-                .background(.blue)
+                .background( isRecording ? .red : .blue)
                 .clipShape(Circle())
             
         }
 
     }
-    
     
     private func chatSendButton()-> some View{
         Button {
@@ -80,21 +120,26 @@ struct TextInputArea: View {
                 .padding(6)
                 .background(sendButtonDisabled ? .gray.opacity(0.3) : .blue)
                 .clipShape(Circle())
+                .bold()
         }.disabled(sendButtonDisabled)
 
     }
-}
-
-
-extension TextInputArea{
+    
+    
+    
     enum UserActions{
         case sendMessage
         case showImagePicker
+        case recordAudio
     }
 }
 
 #Preview {
-    TextInputArea(textMessage: .constant("")){action in 
+    TextInputArea(
+        textMessage: .constant(""),
+        isRecording: .constant(false),
+        elapseTime: .constant(0))
+    { action in
         
     }
 }
