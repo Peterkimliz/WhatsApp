@@ -87,7 +87,8 @@ struct ChatRoomScreen: View {
             TextInputArea(
                 textMessage: $viewModel.textMessage,
                 isRecording: $viewModel.isRecording,
-                elapseTime: $viewModel.elapseTime){
+                elapseTime: $viewModel.elapseTime,
+                disableSendButton: viewModel.disableSendButton){
                     action in viewModel.handleTextInputAreaActiond(action: action)
                 }
 

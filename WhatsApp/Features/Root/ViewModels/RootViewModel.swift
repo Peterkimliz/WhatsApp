@@ -10,22 +10,36 @@ import Combine
 
 @Observable
 final class  RootViewModel{
+    static var shared = RootViewModel()
+    
     var authState = AuthState.pending
     
-    var cancellable : AnyCancellable?
+    private(set) var appSettings:AppSettings?
+    
+    var subscriptions = Set<AnyCancellable>()
     
     
-    init() {
+    private init() {
       handleAuthentication()
+   
+     
     }
     
+    deinit{
+        subscriptions.forEach { cancellable in
+            cancellable.cancel()
+        }
+        subscriptions.removeAll()
+    }
     
-   private func handleAuthentication() {
-      cancellable =  AuthService.shared.authState
+  
+    
+    private func handleAuthentication() {
+      AuthService.shared.authState
             .receive(on: DispatchQueue.main)
             .sink { newAuthState in
             self.authState = newAuthState
-        }
+            }.store(in: &subscriptions)
     }
     
 }

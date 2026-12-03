@@ -104,6 +104,7 @@ extension ChannelItem{
 
 
 extension String {
+    static let channelLastMessageType = "type"
     static let channelName = "name"
     static let channelId = "id"
     static let channelLastMessage = "lastMessage"

@@ -27,12 +27,18 @@ final class ChatroomViewModel{
     var  isRecording:Bool = false
     var elapseTime:TimeInterval = 0
     private let audioRecordingService = AudioRecordingService()
+    var fileUploadManager:FilesUploadManager
     
+    var disableSendButton:Bool{
+        return textMessage.isWhiteSpaceOrEmpty && mediaAttachments.isEmpty
+    }
     
     init(channel: ChannelItem) {
         self.channel = channel
+        self.fileUploadManager = SuperbaseFileUpload.shared
         listenToAuthState()
         listenToRecordingStateChages()
+        
         
     }
     
@@ -192,11 +198,59 @@ final class ChatroomViewModel{
     
     private func sendMessage(){
         guard let currentUser = currentUser else {return}
-        MessageService.shared.sendMessage(channel: channel, user: currentUser, textMessage: textMessage) {
-            textMessage = ""
+        if mediaAttachments.isEmpty{
+            MessageService.shared.sendMessage(channel: channel, user: currentUser, textMessage: textMessage) {
+                textMessage = ""
+            }
+        }else{
+            sendMultiMediaMessage(text: textMessage, attachments: mediaAttachments)
         }
         
     }
+    
+    private func sendMultiMediaMessage(text:String,attachments: [MediaAttachment]){
+        attachments.forEach {attachment in
+            switch attachment.type {
+            case .photo:
+                handlePhotoUpload(attachment,text)
+            case .video:
+                break
+            case .audio:
+                break
+            }
+        }
+        
+    }
+    
+    private func handlePhotoUpload(_ attachment:MediaAttachment,_ text:String){
+        Task{
+            let result = try? await fileUploadManager.uploadImage(for:.photoMessage, image: attachment.thumbnail)
+            guard let result = result ,let currentUser = currentUser else{return}
+            let message = MessageUploadParams(
+                channel: channel,
+                text: text,
+                type: .photo,
+                thumbNail: result.absoluteString,
+                videoUrl: nil,
+                audioDuration: nil,
+                audioUrl: nil,
+                attachement: attachment,
+                sender: currentUser)
+            
+            MessageService.shared.sendMediaMessage(messageUploadParams: message) {
+                mediaAttachments.removeAll(where: {$0.id == attachment.id})
+                photoPickerItems.removeAll(where: {$0.itemIdentifier == attachment.id})
+            }
+            
+           print(result)
+        }
+        
+    }
+    
+    
+    
+    
+    
     
    private  func fetchMessages(){
        print("The channel has these members \(channel.members.compactMap{$0.username})")

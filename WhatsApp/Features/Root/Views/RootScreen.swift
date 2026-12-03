@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct RootScreen: View {
-    @State private var vm = RootViewModel()
+    @State private var vm = RootViewModel.shared
     var body: some View {
         
         switch vm.authState{

@@ -7,11 +7,14 @@
 
 import SwiftUI
 import FirebaseDatabase
+import FirebaseStorage
 
 
 
 enum FirebaseConstants{
+    static var StoregeRef = Storage.storage().reference()
     static var DataBaseReference = Database.database().reference()
+    static var SettingsReference = DataBaseReference.child("settings")
     static var userReference = DataBaseReference.child("users")
     
     static var ChannelRef = DataBaseReference.child("channels")

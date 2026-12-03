@@ -15,6 +15,8 @@ struct MessageItem:Identifiable{
     var type:MessageType
     var owner:String
     var sender:UserItem?
+    var thumbNail:String?
+    
     var direction: MessageDirection{
         let currentUser = Auth.auth().currentUser
         return owner == currentUser?.uid ? .sent : .received
@@ -33,6 +35,9 @@ extension String{
     static let messageOwner = "owner"
     static let messageTimestamp = "timestamp"
     static let messageType = "type"
+    static let messageThumbnail = "thumbNail"
+    static let messageThumbnailHeight = "thumbNailHeight"
+    static let messageThumbnailWidth = "thumbNailWidth"
 }
 
 extension MessageItem{
@@ -45,6 +50,7 @@ extension MessageItem{
         self.type = MessageType(stringText: dict[.messageType] as? String ?? "") ?? MessageType.text
         let time = dict[.messageTimestamp] as? Double ?? 0
         self.timeStamp  = Date(timeIntervalSince1970: time)
+        self.thumbNail = dict[.messageThumbnail] as? String? ?? nil
     }
     
     

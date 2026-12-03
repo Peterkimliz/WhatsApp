@@ -18,6 +18,9 @@
 		1877EBE6307F618700091A54 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 1877EBE5307F618700091A54 /* FirebaseStorage */; };
 		1877EBE8307F618700091A54 /* FirebaseStorageCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = 1877EBE7307F618700091A54 /* FirebaseStorageCombine-Community */; };
 		18B7B57230AD82AD00A5123B /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 18B7B57130AD82AD00A5123B /* Kingfisher */; };
+		18BCAAB130BEAE970031974F /* Realtime in Frameworks */ = {isa = PBXBuildFile; productRef = 18BCAAB030BEAE970031974F /* Realtime */; };
+		18BCAAB330BEAE970031974F /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = 18BCAAB230BEAE970031974F /* Storage */; };
+		18BCAAB530BEAE970031974F /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 18BCAAB430BEAE970031974F /* Supabase */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -49,14 +52,17 @@
 		18A2D45D30758071009C12D1 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				18BCAAB530BEAE970031974F /* Supabase in Frameworks */,
 				1877EBDA307F618700091A54 /* FirebaseAuth in Frameworks */,
 				1877EBDE307F618700091A54 /* FirebaseCore in Frameworks */,
 				1877EBE8307F618700091A54 /* FirebaseStorageCombine-Community in Frameworks */,
+				18BCAAB130BEAE970031974F /* Realtime in Frameworks */,
 				1877EBE0307F618700091A54 /* FirebaseDatabase in Frameworks */,
 				1877EBE4307F618700091A54 /* FirebaseFirestoreCombine-Community in Frameworks */,
 				18490140308F329300FC9A32 /* GoogleSignInSwift in Frameworks */,
 				1877EBE6307F618700091A54 /* FirebaseStorage in Frameworks */,
 				1877EBE2307F618700091A54 /* FirebaseFirestore in Frameworks */,
+				18BCAAB330BEAE970031974F /* Storage in Frameworks */,
 				18B7B57230AD82AD00A5123B /* Kingfisher in Frameworks */,
 				1877EBDC307F618700091A54 /* FirebaseAuthCombine-Community in Frameworks */,
 				1849013E308F329300FC9A32 /* GoogleSignIn in Frameworks */,
@@ -110,6 +116,9 @@
 				1849013D308F329300FC9A32 /* GoogleSignIn */,
 				1849013F308F329300FC9A32 /* GoogleSignInSwift */,
 				18B7B57130AD82AD00A5123B /* Kingfisher */,
+				18BCAAB030BEAE970031974F /* Realtime */,
+				18BCAAB230BEAE970031974F /* Storage */,
+				18BCAAB430BEAE970031974F /* Supabase */,
 			);
 			productName = WhatsApp;
 			productReference = 18A2D46030758071009C12D1 /* WhatsApp.app */;
@@ -143,6 +152,7 @@
 				1877EBD8307F618700091A54 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				1849013C308F329300FC9A32 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				18B7B57030AD82AD00A5123B /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				18BCAAAF30BEAE970031974F /* XCRemoteSwiftPackageReference "supabase-swift" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 18A2D46130758071009C12D1 /* Products */;
@@ -406,6 +416,14 @@
 				minimumVersion = 8.16.0;
 			};
 		};
+		18BCAAAF30BEAE970031974F /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -463,6 +481,21 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 18B7B57030AD82AD00A5123B /* XCRemoteSwiftPackageReference "Kingfisher" */;
 			productName = Kingfisher;
+		};
+		18BCAAB030BEAE970031974F /* Realtime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 18BCAAAF30BEAE970031974F /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Realtime;
+		};
+		18BCAAB230BEAE970031974F /* Storage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 18BCAAAF30BEAE970031974F /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Storage;
+		};
+		18BCAAB430BEAE970031974F /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 18BCAAAF30BEAE970031974F /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

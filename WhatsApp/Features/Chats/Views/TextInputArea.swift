@@ -12,10 +12,11 @@ struct TextInputArea: View {
     @Binding var textMessage:String
     @Binding var isRecording:Bool
     @Binding var elapseTime:TimeInterval
+    let disableSendButton:Bool
     var onActionChange:(_ action:UserActions)->Void
    
-    var sendButtonDisabled:Bool{
-        return textMessage.isWhiteSpaceOrEmpty
+    var isSendButtonDisabled:Bool{
+        return disableSendButton || isPulsing
     }
     
     var body: some View {
@@ -118,10 +119,10 @@ extension TextInputArea{
                 .fontWeight(.heavy)
                 .foregroundStyle(.white)
                 .padding(6)
-                .background(sendButtonDisabled ? .gray.opacity(0.3) : .blue)
+                .background(isSendButtonDisabled ? .gray.opacity(0.3) : .blue)
                 .clipShape(Circle())
                 .bold()
-        }.disabled(sendButtonDisabled)
+        }.disabled(isSendButtonDisabled)
 
     }
     
@@ -138,7 +139,8 @@ extension TextInputArea{
     TextInputArea(
         textMessage: .constant(""),
         isRecording: .constant(false),
-        elapseTime: .constant(0))
+        elapseTime: .constant(0),
+        disableSendButton:false)
     { action in
         
     }

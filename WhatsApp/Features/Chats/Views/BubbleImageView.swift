@@ -6,7 +6,7 @@
 //
 
 import SwiftUI
-
+import Kingfisher
 struct BubbleImageView: View {
     let messageItem:MessageItem
     var body: some View {
@@ -54,8 +54,11 @@ struct BubbleImageView: View {
     
     private func imageAndTextView()->some View{
         VStack(alignment: .leading){
-            Image(.stubImage0)
+            KFImage(URL(string:messageItem.thumbNail ?? "")!)
                 .resizable()
+                .placeholder{
+                    ProgressView()
+                }
                 .scaledToFill()
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             
